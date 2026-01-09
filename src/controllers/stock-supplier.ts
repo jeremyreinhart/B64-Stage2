@@ -11,15 +11,16 @@ export const stockSupliers = async (req: Request, res: Response) => {
   try {
     const updates = req.body as StockUpdate[];
 
-    const validation = updates.find((u) => u.quantity < 0);
-    if (validation) {
+    const valid = updates.filter((u) => u.quantity > 0);
+    const notValid = updates.filter((u) => u.quantity <= 0);
+    if (notValid) {
       return res.status(400).json({
         message: "The number entered cannot be less than 1.",
       });
     }
 
     const updateStocks = await Promise.all(
-      updates.map((u) =>
+      valid.map((u) =>
         prisma.stock.upsert({
           where: {
             supplierId_productId: {
@@ -79,3 +80,41 @@ export const getStockProduct = async (req: Request, res: Response) => {
     res.status(500).json("Failed to fetch data");
   }
 };
+
+export const addProductSupplier = async (req: Request, res: Response) => {
+  try {
+    const { name, price, quantity } = req.body;
+
+    if (price < 0) {
+      res.json({ message: "The product price cannot be less than 0" });
+      return;
+    }
+    if (name.length < 3) {
+      res.json({ message: "product name minimum 3 characters" });
+      return;
+    }
+    if (quantity < 1) {
+      res.json({ message: "Added products cannot be empty" });
+    }
+    const product = await prisma.product.create({
+      data: {
+        name,
+        price,
+        stock: {
+          create: {
+            quantity,
+            supplierId: (req as any).user.id,
+          },
+        },
+      },
+    });
+    res.status(200).json({
+      message: "Product added successfully",
+      data: product,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+// export const addProductSupplier = (req: Request, res: Response) => {};
