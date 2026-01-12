@@ -83,7 +83,15 @@ export const getStockProduct = async (req: Request, res: Response) => {
 
 export const addProductSupplier = async (req: Request, res: Response) => {
   try {
+    if (!req.file) {
+      res.status(400).json({ message: "No file Uploaded" });
+      return;
+    }
     const { name, price, quantity } = req.body;
+    const image = req.file.filename;
+
+    const parsedPrice = Number(price);
+    const parsedQuantity = Number(quantity);
 
     if (price < 0) {
       res.json({ message: "The product price cannot be less than 0" });
@@ -99,10 +107,11 @@ export const addProductSupplier = async (req: Request, res: Response) => {
     const product = await prisma.product.create({
       data: {
         name,
-        price,
+        price: parsedPrice,
+        image,
         stock: {
           create: {
-            quantity,
+            quantity: parsedQuantity,
             supplierId: (req as any).user.id,
           },
         },
@@ -113,6 +122,7 @@ export const addProductSupplier = async (req: Request, res: Response) => {
       data: product,
     });
   } catch (error) {
+    console.error(error);
     res.status(500).json({ message: "Internal server error" });
   }
 };

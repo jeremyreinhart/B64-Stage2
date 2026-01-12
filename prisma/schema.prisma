@@ -12,6 +12,7 @@ model User {
   name String
   email String @unique
   password String
+  profile String
   role String @default("user")
   points Int @default(0)
   createdAt DateTime @default(now())
@@ -30,6 +31,7 @@ model Product {
   id         Int      @id @default(autoincrement())
   name       String
   price      Float
+  image    String
   stock Stock[]
 }
 

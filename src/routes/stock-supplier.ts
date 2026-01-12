@@ -7,6 +7,9 @@ import {
 import { authenticate } from "../middlewares/auth";
 import { handleRegister, handleLogin } from "../controllers/auth-suppliers";
 import { prisma } from "../prisma/client";
+import limiter from "../middlewares/rate-limit";
+import { corsMiddleware } from "../middlewares/cors";
+import { upload } from "../utils/multer";
 
 const router = express.Router();
 
@@ -15,7 +18,14 @@ router.get("/product/stock/:id", getStockProduct);
 
 router.post("/suppliers/register", handleRegister);
 router.post("/suppliers/login", handleLogin);
-router.post("/product/add", authenticate, addProductSupplier);
+router.post(
+  "/products/upload-image",
+  corsMiddleware,
+  limiter,
+  upload.single("image"),
+  authenticate,
+  addProductSupplier
+);
 
 router.get("/suppliers/products", authenticate, async (req, res) => {
   const products = await prisma.stock.findMany({

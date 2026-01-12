@@ -30,6 +30,12 @@ export const handleLogin = async (req: Request, res: Response) => {
 
     const { email, password } = req.body;
     const login = await loginSupplier(email, password);
+    res.cookie("token", login, {
+      httpOnly: true,
+      secure: false,
+      sameSite: "lax",
+      maxAge: 24 * 60 * 60 * 1000,
+    });
     res.status(200).json({
       message: "Login Succes",
       ...login,
